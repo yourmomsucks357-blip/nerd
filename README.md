@@ -65,7 +65,7 @@ Please ensure that all system requirements, including a compatible version of `B
 
    ```bash
    git clone git@github.com:VenTheZone/burpgpt-openrouterversion
-   cd burpgpt-openrouterversion
+   cd burpgpt
    ```
 
 3. Build the standalone `jar`:
