@@ -30,11 +30,11 @@ public class MyBurpExtension implements BurpExtension, PropertyChangeListener {
     @Getter
     private String apiKey = "PLEASE_CHANGE_ME_OR_YOU_WILL_MAKE_THE_DEVELOPER_SAD";
     @Getter
-    List<String> modelIds = Arrays.asList("davinci", "ada", "babbage", "curie");
+    List<String> modelIds = Arrays.asList("x-ai/grok-4-fast:free");
     @Getter
     private int maxPromptSize = 1024;
     @Getter
-    private String model = modelIds.get(0);
+    private String model = "x-ai/grok-4-fast:free";
     @Getter
     String prompt = "Please analyze the following HTTP request and response for potential security vulnerabilities, "
             + "specifically focusing on OWASP top 10 vulnerabilities such as SQL injection, XSS, CSRF, and other common web application security threats.\n\n"
@@ -57,7 +57,7 @@ public class MyBurpExtension implements BurpExtension, PropertyChangeListener {
         montoyaApi.extension().setName(EXTENSION);
         logging.logToOutput("[+] Extension loaded");
 
-        gptClient = new GPTClient(apiKey, model, prompt, logging);
+        gptClient = new GPTClient(apiKey, model, prompt, maxPromptSize, logging);
         MyScanCheck scanCheck = new MyScanCheck(gptClient, logging);
 
         Menu menu = MyMenu.createMenu(this);

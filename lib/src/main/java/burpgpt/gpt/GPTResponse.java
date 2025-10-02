@@ -22,19 +22,27 @@ public class GPTResponse {
     }
 
     @Getter
+    public static class Message {
+        private String role;
+        private String content;
+    }
+
+    @Getter
     public class Choice {
-        private String text;
         private int index;
-        private Object logprobs; // or use a specific class structure if needed
+        private Message message;
         @SerializedName("finish_reason")
         private String finishReason;
+
+        public String getText() {
+            return message != null ? message.getContent() : null;
+        }
 
         @Override
         public String toString() {
             return "Choice{" +
-                    "text='" + text + '\'' +
-                    ", index=" + index +
-                    ", logprobs=" + logprobs +
+                    "index=" + index +
+                    ", message=" + message +
                     ", finishReason='" + finishReason + '\'' +
                     '}';
         }

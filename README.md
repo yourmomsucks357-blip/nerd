@@ -8,28 +8,28 @@
 
 [![Java CI with Gradle](https://github.com/aress31/burpgpt/actions/workflows/gradle-build.yml/badge.svg)](https://github.com/aress31/burpgpt/actions/workflows/gradle-build.yml)
 
-`burpgpt` leverages the power of `AI` to detect security vulnerabilities that traditional scanners might miss. It sends web traffic to an `OpenAI` `model` specified by the user, enabling sophisticated analysis within the passive scanner. This extension offers customisable `prompts` that enable tailored web traffic analysis to meet the specific needs of each user. Check out the [Example Use Cases](#example-use-cases) section for inspiration.
+`burpgpt` leverages the power of `AI` to detect security vulnerabilities that traditional scanners might miss. It sends web traffic to an `OpenRouter` `model` specified by the user, enabling sophisticated analysis within the passive scanner. This extension offers customisable `prompts` that enable tailored web traffic analysis to meet the specific needs of each user. Check out the [Example Use Cases](#example-use-cases) section for inspiration.
 
 The extension generates an automated security report that summarises potential security issues based on the user's `prompt` and real-time data from `Burp`-issued requests. By leveraging `AI` and natural language processing, the extension streamlines the security assessment process and provides security professionals with a higher-level overview of the scanned application or endpoint. This enables them to more easily identify potential security issues and prioritise their analysis, while also covering a larger potential attack surface.
 
 > [!WARNING]
-> Data traffic is sent to `OpenAI` for analysis. If you have concerns about this or are using the extension for security-critical applications, it is important to carefully consider this and review [OpenAI's Privacy Policy](https://openai.com/policies/privacy-policy) for further information.
+> Data traffic is sent to `OpenRouter` for analysis. If you have concerns about this or are using the extension for security-critical applications, it is important to carefully consider this and review [OpenRouter's Privacy Policy](https://openrouter.ai/privacy) for further information.
 
 > [!WARNING]
 > While the report is automated, it still requires triaging and post-processing by security professionals, as it may contain false positives.
 
 > [!WARNING]
-> The effectiveness of this extension is heavily reliant on the [quality and precision of the prompts](#prompt-configuration) created by the user for the selected `GPT` model. This targeted approach will help ensure the `GPT model` generates accurate and valuable results for your security analysis.
+> The effectiveness of this extension is heavily reliant on the [quality and precision of the prompts](#prompt-configuration) created by the user for the selected `LLM` model. This targeted approach will help ensure the `LLM model` generates accurate and valuable results for your security analysis.
 
 ## Features
 
-- Adds a `passive scan check`, allowing users to submit `HTTP` data to an `OpenAI`-controlled `GPT model` for analysis through a `placeholder` system.
-- Leverages the power of `OpenAI's GPT models` to conduct comprehensive traffic analysis, enabling detection of various issues beyond just security vulnerabilities in scanned applications.
-- Enables granular control over the number of `GPT tokens` used in the analysis by allowing for precise adjustments of the `maximum prompt length`.
-- Offers users multiple `OpenAI models` to choose from, allowing them to select the one that best suits their needs.
-- Empowers users to customise `prompts` and unleash limitless possibilities for interacting with `OpenAI models`. Browse through the [Example Use Cases](#example-use-cases) for inspiration.
+- Adds a `passive scan check`, allowing users to submit `HTTP` data to an `OpenRouter`-provided `LLM model` for analysis through a `placeholder` system.
+- Leverages the power of `OpenRouter's LLM models` to conduct comprehensive traffic analysis, enabling detection of various issues beyond just security vulnerabilities in scanned applications.
+- Enables granular control over the number of `LLM tokens` used in the analysis by allowing for precise adjustments of the `maximum prompt length`.
+- Offers users multiple `OpenRouter models` to choose from, allowing them to select the one that best suits their needs.
+- Empowers users to customise `prompts` and unleash limitless possibilities for interacting with `OpenRouter models`. Browse through the [Example Use Cases](#example-use-cases) for inspiration.
 - Integrates with `Burp Suite`, providing all native features for pre- and post-processing, including displaying analysis results directly within the Burp UI for efficient analysis.
-- Provides troubleshooting functionality via the native `Burp Event Log`, enabling users to quickly resolve communication issues with the `OpenAI API`.
+- Provides troubleshooting functionality via the native `Burp Event Log`, enabling users to quickly resolve communication issues with the `OpenRouter API`.
 
 ## Requirements
 
@@ -79,14 +79,14 @@ To install `burpgpt` in `Burp Suite`, first go to the `Extensions` tab and click
 
 To start using burpgpt, users need to complete the following steps in the Settings panel, which can be accessed from the Burp Suite menu bar:
 
-1. Enter a valid `OpenAI API key`.
+1. Enter a valid `OpenRouter API key`.
 2. Select a `model`.
-3. Define the `max prompt size`. This field controls the maximum `prompt` length sent to `OpenAI` to avoid exceeding the `maxTokens` of `GPT` models (typically around `2048` for `GPT-3`).
+3. Define the `max prompt size`. This field controls the maximum `prompt` length sent to `OpenRouter` to avoid exceeding the `maxTokens` of `LLM` models (typically around `2048` for many models).
 4. Adjust or create custom prompts according to your requirements.
 
 <img src="https://user-images.githubusercontent.com/11601622/230922492-6434ff25-0f2e-4435-8f4d-b3dd6b7ac9c6.png" alt="burpgpt UI" width="75%" height="75%">
 
-Once configured as outlined above, the `Burp passive scanner` sends each request to the chosen `OpenAI model` via the `OpenAI API` for analysis, producing `Informational`-level severity findings based on the results.
+Once configured as outlined above, the `Burp passive scanner` sends each request to the chosen `OpenRouter model` via the `OpenRouter API` for analysis, producing `Informational`-level severity findings based on the results.
 
 <img src="https://user-images.githubusercontent.com/11601622/230796361-2907580f-1993-4cf0-8ac7-f6bae448499d.png" alt="burpgpt finding" width="75%" height="75%">
 
@@ -178,9 +178,9 @@ The following list of example use cases showcases the bespoke and highly customi
 
 - [x] Add a new field to the `Settings` panel that allows users to set the `maxTokens` limit for requests, thereby limiting the request size. <- Exclusive to the [Pro edition of BurpGPT](https://burpgpt.app).
 - [x] Add support for connecting to a local instance of the `AI model`, allowing users to run and interact with the model on their local machines, potentially improving response times and **data privacy**. <- Exclusive to the [Pro edition of BurpGPT](https://burpgpt.app).
-- [ ] Retrieve the precise `maxTokens` value for each `model` to transmit the maximum allowable data and obtain the most extensive `GPT` response possible.
+- [ ] Retrieve the precise `maxTokens` value for each `model` to transmit the maximum allowable data and obtain the most extensive `LLM` response possible.
 - [x] Implement persistent configuration storage to preserve settings across `Burp Suite` restarts. <- Exclusive to the [Pro edition of BurpGPT](https://burpgpt.app).
-- [x] Enhance the code for accurate parsing of `GPT` responses into the `Vulnerability model` for improved reporting. <- Exclusive to the [Pro edition of BurpGPT](https://burpgpt.app).
+- [x] Enhance the code for accurate parsing of `LLM` responses into the `Vulnerability model` for improved reporting. <- Exclusive to the [Pro edition of BurpGPT](https://burpgpt.app).
 
 ## Project Information
 

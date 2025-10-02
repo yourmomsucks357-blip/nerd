@@ -63,7 +63,7 @@ public class ControllerDialog extends JDialog {
 
         add(listPanel, BorderLayout.WEST);
 
-        viewMap.put("OpenAI API", settingsView);
+        viewMap.put("OpenRouter API", settingsView);
         viewMap.put("Placeholder reference", placeholdersView);
         viewMap.put("About", aboutView);
 
@@ -74,7 +74,7 @@ public class ControllerDialog extends JDialog {
         }
         add(cardsPanel, BorderLayout.CENTER);
 
-        setDefaultView("OpenAI API");
+        setDefaultView("OpenRouter API");
     }
 
     private void registerApplyButtonListener() {
@@ -88,7 +88,7 @@ public class ControllerDialog extends JDialog {
     }
 
     private JList<String> createListView() {
-        String[] listData = { "OpenAI API", "Placeholder reference", "About" };
+        String[] listData = { "OpenRouter API", "Placeholder reference", "About" };
         JList<String> listView = new JList<>(listData);
         listView.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
 

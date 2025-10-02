@@ -32,10 +32,11 @@ public class GPTClient {
   private final Gson gson;
   private Logging logging;
 
-  public GPTClient(String apiKey, String model, String prompt, Logging logging) {
+  public GPTClient(String apiKey, String model, String prompt, int maxPromptSize, Logging logging) {
     this.apiKey = apiKey;
     this.model = model;
     this.prompt = prompt;
+    this.maxPromptSize = maxPromptSize;
     this.logging = logging;
     client = new OkHttpClient.Builder()
         .connectTimeout(60, TimeUnit.SECONDS)
@@ -90,13 +91,20 @@ public class GPTClient {
       throws IOException {
     gptRequest.setPrompt(prompt);
 
-    String apiEndpoint = "https://api.openai.com/v1/completions";
+    String apiEndpoint = "https://openrouter.ai/api/v1/chat/completions";
     MediaType JSON = MediaType.parse("application/json; charset=utf-8");
     JsonObject jsonObject = new JsonObject();
-    jsonObject.addProperty("prompt", gptRequest.getPrompt());
+    jsonObject.addProperty("model", model);
+
+    JsonArray messages = new JsonArray();
+    JsonObject userMessage = new JsonObject();
+    userMessage.addProperty("role", "user");
+    userMessage.addProperty("content", gptRequest.getPrompt());
+    messages.add(userMessage);
+    jsonObject.add("messages", messages);
+
     jsonObject.addProperty("max_tokens", gptRequest.getMaxPromptSize());
     jsonObject.addProperty("n", gptRequest.getN());
-    jsonObject.addProperty("model", model);
     String jsonBody = gson.toJson(jsonObject);
 
     RequestBody body = RequestBody.create(jsonBody, JSON);

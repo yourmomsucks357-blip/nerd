@@ -65,7 +65,7 @@ public class MyScanCheck implements ScanCheck {
         if (gptResponse.getChoices() != null) {
             String escapedPrompt = StringEscapeUtils.escapeHtml4(gptRequest.getPrompt().trim()).replace("\n", "<br />");
             String issueBackground = String.format(
-                    "The OpenAI API generated a response using the following parameters:" + "<br>"
+                    "The OpenRouter API generated a response using the following parameters:" + "<br>"
                             + "<ul>"
                             + "<li>Model: %s</li>"
                             + "<li>Maximum prompt size: %s</li>"
