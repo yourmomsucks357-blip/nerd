@@ -1,3 +1,6 @@
+> [!NOTE]
+> This is a fork of the original [burpgpt](https://github.com/aress31/burpgpt) repository, modified to use OpenRouter instead of OpenAI.
+
 > [!IMPORTANT]
 > Announcing the launch of [BurpGPT Pro](https://burpgpt.app/), the edition specifically tailored to meet the needs of professionals and cyber boutiques. Discover a host of powerful features and a user-friendly interface that enhances your capabilities and ensures an optimal user experience.  To access these benefits, visit our [website](https://burpgpt.app/) and read the [documentation](https://docs.burpgpt.app/) for more information.
 
@@ -6,7 +9,7 @@
 
 # burpgpt
 
-[![Java CI with Gradle](https://github.com/aress31/burpgpt/actions/workflows/gradle-build.yml/badge.svg)](https://github.com/aress31/burpgpt/actions/workflows/gradle-build.yml)
+[![Java CI with Gradle](https://github.com/VenTheZone/burpgpt-openrouterversion/actions/workflows/gradle-build.yml/badge.svg)](https://github.com/VenTheZone/burpgpt-openrouterversion/actions/workflows/gradle-build.yml)
 
 `burpgpt` leverages the power of `AI` to detect security vulnerabilities that traditional scanners might miss. It sends web traffic to an `OpenRouter` `model` specified by the user, enabling sophisticated analysis within the passive scanner. This extension offers customisable `prompts` that enable tailored web traffic analysis to meet the specific needs of each user. Check out the [Example Use Cases](#example-use-cases) section for inspiration.
 
@@ -61,8 +64,8 @@ Please ensure that all system requirements, including a compatible version of `B
 2. Download the `burpgpt` repository:
 
    ```bash
-   git clone https://github.com/aress31/burpgpt
-   cd .\burpgpt\
+   git clone git@github.com:VenTheZone/burpgpt-openrouterversion
+   cd burpgpt-openrouterversion
    ```
 
 3. Build the standalone `jar`:
@@ -194,13 +197,13 @@ If this extension has saved you time and hassle during a security assessment, co
 
 Did you find a bug? Well, don't just let it crawl around! Let's squash it together like a couple of bug whisperers! 🐛💪
 
-Please report any issues on the [GitHub issues tracker](https://github.com/aress31/burpgpt/issues). Together, we'll make this extension as reliable as a cockroach surviving a nuclear apocalypse! 🚀
+Please report any issues on the [GitHub issues tracker](https://github.com/VenTheZone/burpgpt-openrouterversion/issues). Together, we'll make this extension as reliable as a cockroach surviving a nuclear apocalypse! 🚀
 
 ## Contributing
 
 Looking to make a splash with your mad coding skills? 💻
 
-Awesome! Contributions are welcome and greatly appreciated. Please submit all PRs on the [GitHub pull requests tracker](https://github.com/aress31/burpgpt/pulls). Together we can make this extension even more amazing! 🚀
+Awesome! Contributions are welcome and greatly appreciated. Please submit all PRs on the [GitHub pull requests tracker](https://github.com/VenTheZone/burpgpt-openrouterversion/pulls). Together we can make this extension even more amazing! 🚀
 
 ## License
 
