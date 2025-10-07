@@ -45,7 +45,10 @@ public class MyScanCheck implements ScanCheck {
             List<AuditIssue> auditIssues = createAuditIssuesFromGPTResponse(gptResults, httpRequestResponse);
             return AuditResult.auditResult(auditIssues);
         } catch (IOException e) {
-            logging.raiseErrorEvent(e.getMessage());
+            logging.raiseErrorEvent("OpenRouter API error: " + e.getMessage());
+            return AuditResult.auditResult(new ArrayList<>());
+        } catch (Exception e) {
+            logging.raiseErrorEvent("Unexpected error during scan: " + e.getMessage());
             return AuditResult.auditResult(new ArrayList<>());
         }
     }
@@ -62,7 +65,14 @@ public class MyScanCheck implements ScanCheck {
         GPTRequest gptRequest = gptResults.getLeft();
         GPTResponse gptResponse = gptResults.getRight();
 
-        if (gptResponse.getChoices() != null) {
+        if (gptResponse != null && gptResponse.getChoices() != null && !gptResponse.getChoices().isEmpty()) {
+            String choiceText = gptResponse.getChoices().get(0).getText();
+
+            if (choiceText == null || choiceText.trim().isEmpty()) {
+                logging.logToOutput("[!] OpenRouter returned empty response for URL: " + httpRequestResponse.request().url());
+                return auditIssues;
+            }
+
             String escapedPrompt = StringEscapeUtils.escapeHtml4(gptRequest.getPrompt().trim()).replace("\n", "<br />");
             String issueBackground = String.format(
                     "The OpenRouter API generated a response using the following parameters:" + "<br>"
@@ -73,7 +83,6 @@ public class MyScanCheck implements ScanCheck {
                             + "</ul>",
                     gptRequest.getModel(), gptRequest.getMaxPromptSize(), escapedPrompt);
 
-            String choiceText = gptResponse.getChoices().get(0).getText();
             String escapedDetail = StringEscapeUtils.escapeHtml4(choiceText.trim()).replace("\n", "<br />");
 
             AuditIssue auditIssue = AuditIssue.auditIssue(

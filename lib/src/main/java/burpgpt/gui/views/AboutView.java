@@ -27,12 +27,14 @@ import burpgpt.utilities.HtmlResourceLoader;
 
 public class AboutView extends JPanel {
 
+    private static final int PADDING = 16;
     private static final int COPYRIGHT_FONT_SIZE = 12;
     private static final String WEBSITE = "https://burpgpt.app/#pricing";
+    private static final int TOOLTIP_INITIAL_DELAY = 0;
 
     public AboutView() {
         setLayout(new GroupLayout(this));
-        setBorder(BorderFactory.createEmptyBorder(16, 16, 16, 16));
+        setBorder(BorderFactory.createEmptyBorder(PADDING, PADDING, PADDING, PADDING));
         initComponents();
         enableTooltips();
     }
@@ -59,7 +61,7 @@ public class AboutView extends JPanel {
         GroupLayout.Group verticalGroup = layout.createSequentialGroup()
                 .addComponent(titleLabel)
                 .addComponent(copyRightLabel)
-                .addGap(16)
+                .addGap(PADDING)
                 .addComponent(descriptionScrollPane)
                 .addPreferredGap(LayoutStyle.ComponentPlacement.RELATED, GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                 .addComponent(upgradeButton);
@@ -105,7 +107,7 @@ public class AboutView extends JPanel {
                 try {
                     Desktop.getDesktop().browse(new URI(WEBSITE));
                 } catch (IOException | URISyntaxException e1) {
-                    // pass
+                    // Silently ignore if browser cannot be opened
                 }
             }
         });
@@ -113,6 +115,6 @@ public class AboutView extends JPanel {
     }
 
     private void enableTooltips() {
-        ToolTipManager.sharedInstance().setInitialDelay(0);
+        ToolTipManager.sharedInstance().setInitialDelay(TOOLTIP_INITIAL_DELAY);
     }
 }

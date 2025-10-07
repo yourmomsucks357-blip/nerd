@@ -20,6 +20,8 @@ public class MyBurpExtension implements BurpExtension, PropertyChangeListener {
 
     public static final String EXTENSION = "BurpGPT";
     public static final String VERSION = "0.1.1";
+    public static final String DEFAULT_MODEL = "x-ai/grok-4-fast:free";
+    public static final int DEFAULT_MAX_PROMPT_SIZE = 1024;
 
     private PropertyChangeSupport propertyChangeSupport;
     @Getter
@@ -28,13 +30,13 @@ public class MyBurpExtension implements BurpExtension, PropertyChangeListener {
     MontoyaApi montoyaApi;
 
     @Getter
-    private String apiKey = "PLEASE_CHANGE_ME_OR_YOU_WILL_MAKE_THE_DEVELOPER_SAD";
+    private volatile String apiKey = "PLEASE_CHANGE_ME_OR_YOU_WILL_MAKE_THE_DEVELOPER_SAD";
     @Getter
-    List<String> modelIds = Arrays.asList("x-ai/grok-4-fast:free");
+    List<String> modelIds = Arrays.asList(DEFAULT_MODEL);
     @Getter
-    private int maxPromptSize = 1024;
+    private volatile int maxPromptSize = DEFAULT_MAX_PROMPT_SIZE;
     @Getter
-    private String model = "x-ai/grok-4-fast:free";
+    private volatile String model = DEFAULT_MODEL;
     @Getter
     String prompt = "Please analyze the following HTTP request and response for potential security vulnerabilities, "
             + "specifically focusing on OWASP top 10 vulnerabilities such as SQL injection, XSS, CSRF, and other common web application security threats.\n\n"
@@ -76,7 +78,14 @@ public class MyBurpExtension implements BurpExtension, PropertyChangeListener {
     public void propertyChange(PropertyChangeEvent evt) {
     }
 
-    public void updateSettings(String newApiKey, String newModelId, int newMaxPromptSize, String newPrompt) {
+    public void unload() {
+        if (gptClient != null) {
+            gptClient.shutdown();
+        }
+        logging.logToOutput("[-] Extension unloaded");
+    }
+
+    public synchronized void updateSettings(String newApiKey, String newModelId, int newMaxPromptSize, String newPrompt) {
         String[] newValues = {
                 newApiKey, newModelId, Integer.toString(newMaxPromptSize), newPrompt };
         String[] oldValues = {

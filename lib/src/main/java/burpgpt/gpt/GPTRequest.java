@@ -24,15 +24,15 @@ public class GPTRequest {
     private final String response;
 
     public GPTRequest(HttpRequest httpRequest, HttpResponse httpResponse, String model, int n, int maxPromptSize) {
-        this.url = httpRequest.url();
-        this.method = httpRequest.method();
-        this.requestHeaders = httpRequest.headers().toString();
-        this.requestBody = httpRequest.bodyToString();
-        this.responseHeaders = httpResponse.headers().toString();
-        this.responseBody = httpResponse.bodyToString();
+        this.url = httpRequest.url() != null ? httpRequest.url() : "";
+        this.method = httpRequest.method() != null ? httpRequest.method() : "";
+        this.requestHeaders = httpRequest.headers() != null ? httpRequest.headers().toString() : "";
+        this.requestBody = httpRequest.bodyToString() != null ? httpRequest.bodyToString() : "";
+        this.responseHeaders = httpResponse != null && httpResponse.headers() != null ? httpResponse.headers().toString() : "";
+        this.responseBody = httpResponse != null && httpResponse.bodyToString() != null ? httpResponse.bodyToString() : "";
 
-        this.request = httpRequest.toString();
-        this.response = httpResponse.toString();
+        this.request = httpRequest.toString() != null ? httpRequest.toString() : "";
+        this.response = httpResponse != null && httpResponse.toString() != null ? httpResponse.toString() : "";
 
         this.model = model;
         this.n = n;
@@ -40,20 +40,28 @@ public class GPTRequest {
     }
 
     public void setPrompt(String prompt) {
+        if (prompt == null) {
+            this.prompt = "";
+            return;
+        }
+
         String[] placeholders = {
-                "{REQUEST}", "{RESPONSE}", "{IS_TRUNCATED_PROMPT}",
                 "{URL}", "{METHOD}", "{REQUEST_HEADERS}",
-                "{REQUEST_BODY}", "{RESPONSE_HEADERS}", "{RESPONSE_BODY}" };
+                "{REQUEST_BODY}", "{RESPONSE_HEADERS}", "{RESPONSE_BODY}",
+                "{REQUEST}", "{RESPONSE}" };
         String[] replacements = {
-                request, response, Boolean.toString(prompt.length() > maxPromptSize),
                 url, method, requestHeaders,
-                requestBody, responseHeaders, responseBody };
+                requestBody, responseHeaders, responseBody,
+                request, response };
 
         for (int i = 0; i < placeholders.length; i++) {
             prompt = prompt.replace(placeholders[i], replacements[i]);
         }
 
-        if (prompt.length() > maxPromptSize) {
+        boolean isTruncated = prompt.length() > maxPromptSize;
+        prompt = prompt.replace("{IS_TRUNCATED_PROMPT}", Boolean.toString(isTruncated));
+
+        if (isTruncated) {
             prompt = prompt.substring(0, maxPromptSize);
         }
 

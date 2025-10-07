@@ -14,9 +14,12 @@ import javax.swing.table.DefaultTableModel;
 
 public class PlaceholdersView extends JPanel {
 
+    private static final int PADDING = 16;
+    private static final int DESCRIPTION_WIDTH = 800;
+
     public PlaceholdersView() {
         setLayout(new BorderLayout());
-        setBorder(BorderFactory.createEmptyBorder(16, 16, 16, 16)); // add 16-pixel padding to the root panel
+        setBorder(BorderFactory.createEmptyBorder(PADDING, PADDING, PADDING, PADDING));
         add(initComponents(), BorderLayout.CENTER);
     }
 
@@ -25,7 +28,7 @@ public class PlaceholdersView extends JPanel {
         contentPanel.setLayout(new BoxLayout(contentPanel, BoxLayout.PAGE_AXIS));
 
         contentPanel.add(createIntroLabel());
-        contentPanel.add(Box.createRigidArea(new Dimension(0, 16)));
+        contentPanel.add(Box.createRigidArea(new Dimension(0, PADDING)));
         contentPanel.add(createTableScrollPane());
 
         return contentPanel;
@@ -33,7 +36,7 @@ public class PlaceholdersView extends JPanel {
 
     private JLabel createIntroLabel() {
         String intro = "<html>"
-                + "<div id='descriptionDiv' style='width: 800px'>"
+                + "<div id='descriptionDiv' style='width: " + DESCRIPTION_WIDTH + "px'>"
                 + "<p>The prompt customization feature provided by the extension allows users to tailor traffic analysis prompts using a placeholder system. "
                 + "For optimal results, it is recommended to use the placeholders provided by the extension.</p>"
                 + "<br />"

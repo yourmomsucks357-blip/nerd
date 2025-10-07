@@ -6,6 +6,7 @@ import java.util.concurrent.TimeUnit;
 import org.apache.commons.lang3.tuple.Pair;
 
 import com.google.gson.Gson;
+import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 
 import burp.MyBurpExtension;
@@ -24,10 +25,14 @@ import okio.Buffer;
 
 public class GPTClient {
 
-  private String apiKey;
-  private String model;
-  private int maxPromptSize;
-  private String prompt;
+  private static final int CONNECTION_TIMEOUT_SECONDS = 60;
+  private static final int READ_TIMEOUT_SECONDS = 60;
+  private static final int WRITE_TIMEOUT_SECONDS = 60;
+
+  private volatile String apiKey;
+  private volatile String model;
+  private volatile int maxPromptSize;
+  private volatile String prompt;
   private final OkHttpClient client;
   private final Gson gson;
   private Logging logging;
@@ -39,18 +44,25 @@ public class GPTClient {
     this.maxPromptSize = maxPromptSize;
     this.logging = logging;
     client = new OkHttpClient.Builder()
-        .connectTimeout(60, TimeUnit.SECONDS)
-        .readTimeout(60, TimeUnit.SECONDS)
-        .writeTimeout(60, TimeUnit.SECONDS)
+        .connectTimeout(CONNECTION_TIMEOUT_SECONDS, TimeUnit.SECONDS)
+        .readTimeout(READ_TIMEOUT_SECONDS, TimeUnit.SECONDS)
+        .writeTimeout(WRITE_TIMEOUT_SECONDS, TimeUnit.SECONDS)
         .build();
     gson = new Gson();
   }
 
-  public void updateSettings(String newApiKey, String newModelId, int newMaxPromptSize, String newPrompt) {
+  public synchronized void updateSettings(String newApiKey, String newModelId, int newMaxPromptSize, String newPrompt) {
     this.apiKey = newApiKey;
     this.model = newModelId;
     this.maxPromptSize = newMaxPromptSize;
     this.prompt = newPrompt;
+  }
+
+  public void shutdown() {
+    if (client != null) {
+      client.dispatcher().executorService().shutdown();
+      client.connectionPool().evictAll();
+    }
   }
 
   public Pair<GPTRequest, GPTResponse> identifyVulnerabilities(HttpRequestResponse selectedMessage) throws IOException {
@@ -75,16 +87,9 @@ public class GPTClient {
           selectedResponse.bodyToString()));
     }
 
-    // This code sends the selected request/response information to ChatGPT
-    // and receives a list of potential vulnerabilities in response.
-    // TODO: Add a field to specify the maxTokens value
-    try {
-      GPTRequest gptRequest = new GPTRequest(selectedRequest, selectedResponse, model, 1, maxPromptSize);
-      GPTResponse gptResponse = getCompletions(gptRequest, apiKey, model, prompt);
-      return Pair.of(gptRequest, gptResponse);
-    } catch (IOException e) {
-      throw e;
-    }
+    GPTRequest gptRequest = new GPTRequest(selectedRequest, selectedResponse, model, 1, maxPromptSize);
+    GPTResponse gptResponse = getCompletions(gptRequest, apiKey, model, prompt);
+    return Pair.of(gptRequest, gptResponse);
   }
 
   private GPTResponse getCompletions(GPTRequest gptRequest, String apiKey, String model, String prompt)
@@ -140,26 +145,38 @@ public class GPTClient {
         return gson.fromJson(responseBody, GPTResponse.class);
       }
     } catch (IOException e) {
-      throw new IOException(e);
+      throw new IOException("Failed to get completions from OpenRouter API", e);
     }
-
-    return null;
+    throw new IOException("Unexpected error: no response from OpenRouter API");
   }
 
   private void handleErrorResponse(Response response) throws IOException {
     int statusCode = response.code();
     String responseBody = response.body().string();
 
-    switch (statusCode) {
-      case 400:
-        throw new IOException(String.format("Bad request (400): %s", responseBody));
-      case 401:
-        throw new IOException(String.format("Unauthorized (401): %s", responseBody));
-      case 429:
-        throw new IOException(String.format("Too many requests (429): %s", responseBody));
-      default:
-        throw new IOException(
-            String.format("Unhandled response code (%d): %s", statusCode, responseBody));
+    try {
+      JsonObject errorJson = gson.fromJson(responseBody, JsonObject.class);
+      String errorMessage = responseBody;
+
+      if (errorJson != null && errorJson.has("error")) {
+        JsonObject errorObj = errorJson.getAsJsonObject("error");
+        if (errorObj.has("message")) {
+          errorMessage = errorObj.get("message").getAsString();
+        }
+      }
+
+      switch (statusCode) {
+        case 400:
+          throw new IOException(String.format("Bad request (400): %s", errorMessage));
+        case 401:
+          throw new IOException(String.format("Unauthorized (401): %s. Please check your API key.", errorMessage));
+        case 429:
+          throw new IOException(String.format("Rate limit exceeded (429): %s", errorMessage));
+        default:
+          throw new IOException(String.format("OpenRouter API error (%d): %s", statusCode, errorMessage));
+      }
+    } catch (Exception e) {
+      throw new IOException(String.format("HTTP error (%d): %s", statusCode, responseBody));
     }
   }
 }

@@ -29,6 +29,8 @@ public class ControllerDialog extends JDialog {
 
     private Map<String, JPanel> viewMap = new HashMap<>();
 
+    private static final int LIST_PANEL_WIDTH = 150;
+
     public ControllerDialog(MyBurpExtension myBurpExtension) {
         this.myBurpExtension = myBurpExtension;
 
@@ -58,7 +60,7 @@ public class ControllerDialog extends JDialog {
         listView = createListView();
 
         JPanel listPanel = new JPanel(new BorderLayout());
-        listPanel.setPreferredSize(new Dimension(150, 0));
+        listPanel.setPreferredSize(new Dimension(LIST_PANEL_WIDTH, 0));
         listPanel.add(new JScrollPane(listView), BorderLayout.CENTER);
 
         add(listPanel, BorderLayout.WEST);
@@ -108,8 +110,7 @@ public class ControllerDialog extends JDialog {
             CardLayout cardLayout = (CardLayout) (((JPanel) getContentPane().getComponent(1)).getLayout());
             cardLayout.show((JPanel) getContentPane().getComponent(1), selectedPanel.getClass().getName());
         } else {
-            // Handle the case when the selected value is not found in the viewMap
-            System.err.println("View not found: " + selectedValue);
+            myBurpExtension.getLogging().raiseErrorEvent("View not found: " + selectedValue);
         }
     }
 }
