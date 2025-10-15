@@ -113,10 +113,16 @@ public class GPTClient {
     String jsonBody = gson.toJson(jsonObject);
 
     RequestBody body = RequestBody.create(jsonBody, JSON);
-    Request request = new Request.Builder()
+    Request.Builder requestBuilder = new Request.Builder()
         .url(apiEndpoint)
-        .addHeader("Content-Type", "application/json")
-        .addHeader("Authorization", "Bearer " + apiKey)
+        .addHeader("Content-Type", "application/json");
+
+    // Only add Authorization header if API key is not "free"
+    if (!"free".equals(apiKey)) {
+        requestBuilder.addHeader("Authorization", "Bearer " + apiKey);
+    }
+
+    Request request = requestBuilder
         .post(body)
         .build();
 

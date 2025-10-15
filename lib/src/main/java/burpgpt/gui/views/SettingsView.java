@@ -71,7 +71,11 @@ public class SettingsView extends JPanel implements PropertyChangeListener {
 
     private void createApiKeyField(int y) {
         JLabel apiKeyLabel = new JLabel("API key:");
-        apiKeyField = new JTextField(myBurpExtension.getApiKey(), API_KEY_FIELD_WIDTH);
+        String apiKey = myBurpExtension.getApiKey();
+        if ("PLEASE_CHANGE_ME_OR_YOU_WILL_MAKE_THE_DEVELOPER_SAD".equals(apiKey)) {
+            apiKey = "free";
+        }
+        apiKeyField = new JTextField(apiKey, API_KEY_FIELD_WIDTH);
         add(apiKeyLabel, createGridBagConstraints(0, y));
         add(apiKeyField, createGridBagConstraints(1, y));
     }
@@ -131,11 +135,6 @@ public class SettingsView extends JPanel implements PropertyChangeListener {
             return;
         }
 
-        if ("PLEASE_CHANGE_ME_OR_YOU_WILL_MAKE_THE_DEVELOPER_SAD".equals(newApiKey)) {
-            JOptionPane.showMessageDialog(SettingsView.this,
-                    "Please enter a valid OpenRouter API key", "Error", JOptionPane.ERROR_MESSAGE);
-            return;
-        }
 
         if (newModelId == null || newModelId.isEmpty()) {
             JOptionPane.showMessageDialog(SettingsView.this,

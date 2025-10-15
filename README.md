@@ -39,7 +39,7 @@ The extension generates an automated security report that summarises potential s
 ### 1. System requirements
 
 - Operating System: Compatible with `Linux`, `macOS`, and `Windows` operating systems.
-- Java Development Kit (JDK): `Version 11` or later.
+- Java Development Kit (JDK): `Version 21` or later (Java 21 required for Montoya API compatibility).
 - Burp Suite Professional or Community Edition: `Version 2023.3.2` or later.
 
   > [!IMPORTANT]
@@ -59,24 +59,77 @@ Please ensure that all system requirements, including a compatible version of `B
 
 ### 1. Compilation
 
-1. Ensure you have [Gradle](https://gradle.org/) installed and configured.
-
-2. Download the `burpgpt` repository:
-
+1. **Install Java 21**: Ensure you have Java 21 installed (required for Montoya API compatibility):
    ```bash
-   git clone git@github.com:VenTheZone/burpgpt-openrouterversion
-   cd burpgpt
+   # On Ubuntu/Debian:
+   sudo apt update && sudo apt install openjdk-21-jdk
+
+   # On CentOS/RHEL/Fedora:
+   # RHEL/CentOS 8+:
+   sudo dnf install java-21-openjdk-devel
+   # Fedora:
+   sudo dnf install java-21-openjdk-devel
+
+   # On other Linux distributions:
+   # Check your package manager and install openjdk-21 or similar
+
+   # On macOS:
+   brew install openjdk@21
+
+   # On Windows:
+   # Download and install OpenJDK 21 from:
+   # https://openjdk.org/install/
+   # Or use Chocolatey: choco install openjdk21
    ```
 
-3. Build the standalone `jar`:
-
+2. **Set Java 21 as default**:
    ```bash
-   ./gradlew shadowJar
+   # On Linux/macOS:
+   export JAVA_HOME=/path/to/java-21
+   export PATH=$JAVA_HOME/bin:$PATH
+
+   # On macOS (alternative method):
+   export JAVA_HOME=$(/usr/libexec/java_home -v 21)
+
+   # On Windows:
+   # Set JAVA_HOME environment variable to your Java 21 installation path
+   # Add %JAVA_HOME%\bin to your PATH
    ```
+
+3. **Verify Java 21 installation**:
+   ```bash
+   java -version
+   # Should show: openjdk version "21.x.x"
+   ```
+
+3. **Download and build the project**:
+   ```bash
+   git clone https://github.com/VenTheZone/burpgpt-openrouterversion.git
+   cd burpgpt-openrouterversion
+   ./gradlew build
+   ```
+
+   The built JAR file will be located at: `lib/build/libs/lib.jar`
 
 ### 2. Loading the Extension Into `Burp Suite`
 
-To install `burpgpt` in `Burp Suite`, first go to the `Extensions` tab and click on the `Add` button. Then, select the `burpgpt-all` jar file located in the `.\lib\build\libs` folder to load the extension.
+1. Open `Burp Suite` and go to the `Extensions` tab
+2. Click on the `Add` button (or `Installed` → `Add`)
+3. Select `Java` as the extension type
+4. Browse to and select the JAR file: `lib/build/libs/lib.jar`
+5. Click `Next` to load the extension
+
+### 3. Troubleshooting
+
+**Build Issues**: If you encounter build errors, ensure:
+- Java 21 is properly installed and set as the default Java version
+- Gradle can access Java 21 (check with `java -version`)
+- All dependencies are properly downloaded
+
+**Runtime Issues**: If the extension fails to load in Burp Suite:
+- Verify you're using Burp Suite 2023.3.2 or later
+- Check the Java version compatibility
+- Review the Burp Suite Event Log for detailed error messages
 
 ## Usage
 

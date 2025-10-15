@@ -20,7 +20,7 @@ public class MyBurpExtension implements BurpExtension, PropertyChangeListener {
 
     public static final String EXTENSION = "BurpGPT";
     public static final String VERSION = "0.1.1";
-    public static final String DEFAULT_MODEL = "x-ai/grok-4-fast:free";
+    public static final String DEFAULT_MODEL = "deepseek/deepseek-chat-v3-0324:free";
     public static final int DEFAULT_MAX_PROMPT_SIZE = 1024;
 
     private PropertyChangeSupport propertyChangeSupport;
@@ -30,7 +30,7 @@ public class MyBurpExtension implements BurpExtension, PropertyChangeListener {
     MontoyaApi montoyaApi;
 
     @Getter
-    private volatile String apiKey = "PLEASE_CHANGE_ME_OR_YOU_WILL_MAKE_THE_DEVELOPER_SAD";
+    private volatile String apiKey = "free";
     @Getter
     List<String> modelIds = Arrays.asList(DEFAULT_MODEL);
     @Getter
